@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crypto vs Banks 2025–2026</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --border: #1e1e2e;
+    --crypto: #f7931a;
+    --bank: #00b4d8;
+    --danger: #ff4d6d;
+    --warn: #facc15;
+    --muted: #6b7280;
+    --text: #e8e8f0;
+    --subtle: #9ca3af;
+    --green: #4ade80;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 80px;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(247,147,26,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(247,147,26,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrapper { position: relative; z-index: 1; width: 100%; max-width: 900px; }
+
+  .lang-bar { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 28px; }
+  .lang-btn {
+    padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--subtle);
+    font-family: monospace; font-size: 12px; letter-spacing: 0.1em;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .lang-btn:hover { border-color: var(--crypto); color: var(--text); }
+  .lang-btn.active { border-color: var(--crypto); color: var(--crypto); background: rgba(247,147,26,0.08); }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .label { font-family: monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--crypto); text-transform: uppercase; margin-bottom: 12px; opacity: 0.8; }
+  h1 { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 900; font-size: clamp(36px, 6vw, 64px); letter-spacing: 0.04em; line-height: 1; text-transform: uppercase; }
+  h1 span.crypto { color: var(--crypto); }
+  h1 span.bank   { color: var(--bank); }
+  .subtitle { margin-top: 12px; font-size: 14px; color: var(--subtle); font-weight: 300; }
+
+  /* ИСПРАВЛЕНИЕ: Добавлен скролл для мобильных устройств */
+  .table-wrap {
+    border: 1px solid var(--border); border-radius: 12px; overflow-x: auto;
+    box-shadow: 0 0 60px rgba(247,147,26,0.05), 0 0 120px rgba(0,180,216,0.03);
+    -webkit-overflow-scrolling: touch; 
+  }
+  /* ИСПРАВЛЕНИЕ: Минимальная ширина, чтобы текст не сжимался */
+  table { width: 100%; min-width: 650px; border-collapse: collapse; }
+  thead tr { background: var(--surface); border-bottom: 1px solid var(--border); }
+  th { padding: 18px 20px; font-family: monospace; font-size: 11px; letter-spacing: 0.13em; text-transform: uppercase; font-weight: 500; text-align: left; }
+  th:first-child { color: var(--muted); width: 26%; }
+  th.th-crypto { color: var(--crypto); width: 37%; }
+  th.th-bank   { color: var(--bank);   width: 37%; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.2s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+  td { padding: 16px 20px; font-size: 14px; vertical-align: top; line-height: 1.55; }
+  td:first-child { font-family: monospace; font-size: 11px; color: var(--subtle); text-transform: uppercase; letter-spacing: 0.07em; font-weight: 500; }
+  .big { font-weight: 600; font-size: 16px; }
+  .big-orange { color: var(--crypto); }
+  .big-red    { color: var(--danger); }
+  .small { font-size: 12px; color: var(--subtle); margin-top: 4px; display: block; font-weight: 400; }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-family: monospace; font-weight: 500; letter-spacing: 0.04em; }
+  .badge-green  { background: rgba(74,222,128,0.1);  color: var(--green);  border: 1px solid rgba(74,222,128,0.2); }
+  .badge-red    { background: rgba(255,77,109,0.1);   color: var(--danger); border: 1px solid rgba(255,77,109,0.2); }
+  .badge-orange { background: rgba(247,147,26,0.1);   color: var(--crypto); border: 1px solid rgba(247,147,26,0.2); }
+  .badge-blue   { background: rgba(0,180,216,0.1);    color: var(--bank);   border: 1px solid rgba(0,180,216,0.2); }
+  .badge-gray   { background: rgba(107,114,128,0.15); color: var(--subtle); border: 1px solid rgba(107,114,128,0.2); }
+
+  .sources-strip { margin-top: 10px; padding: 10px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px; font-family: monospace; font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+
+  .callout { margin-top: 28px; padding: 28px 32px; background: linear-gradient(135deg, rgba(247,147,26,0.07), rgba(0,180,216,0.04)); border: 1px solid rgba(247,147,26,0.22); border-radius: 12px; text-align: center; }
+  .callout-label { font-family: monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted); margin-bottom: 10px; }
+  .callout-number { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: 900; font-size: clamp(44px,8vw,72px); letter-spacing: 0.03em; line-height: 1; background: linear-gradient(90deg, var(--crypto), var(--danger)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .callout-sub { margin-top: 8px; font-size: 13px; color: var(--subtle); }
+  .callout-sub strong { color: var(--text); }
+
+  .forecast-section { margin-top: 36px; }
+  .section-title { font-weight: 900; text-transform: uppercase; font-size: 28px; letter-spacing: 0.06em; color: var(--warn); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .forecast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 600px) { .forecast-grid { grid-template-columns: 1fr; } }
+  .forecast-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; transition: border-color 0.2s; }
+  .forecast-card:hover { border-color: rgba(250,204,21,0.25); }
+  .forecast-card.wide { grid-column: 1 / -1; }
+  .fc-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .fc-icon { font-size: 20px; }
+  .fc-title { font-family: monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--warn); }
+  .fc-text { font-size: 13px; color: var(--subtle); line-height: 1.65; }
+  .fc-text strong { color: var(--text); }
+  .fc-stat { display: inline-block; margin-top: 8px; font-family: monospace; font-size: 12px; font-weight: 500; color: var(--danger); background: rgba(255,77,109,0.08); border: 1px solid rgba(255,77,109,0.18); border-radius: 6px; padding: 4px 10px; }
+
+  .notes { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .note-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 22px; display: flex; gap: 16px; align-items: flex-start; transition: border-color 0.2s; }
+  .note-card:hover { border-color: rgba(247,147,26,0.2); }
+  .note-icon { font-size: 22px; flex-shrink: 0; line-height: 1.3; }
+  .note-title { font-family: monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 6px; }
+  .note-title.orange { color: var(--crypto); }
+  .note-title.blue   { color: var(--bank); }
+  .note-title.red    { color: var(--danger); }
+  .note-title.green  { color: var(--green); }
+  .note-text { font-size: 13px; color: var(--subtle); line-height: 1.65; }
+  .note-text strong { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .note-card { flex-direction: column; gap: 8px; }
+    .callout { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="lang-bar">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('ru')">RU</button>
+    <button class="lang-btn" onclick="setLang('bg')">BG</button>
+  </div>
+
+  <div class="header">
+    <div class="label" id="report_label">Financial Security Report · 2025–2026</div>
+    <h1><span class="crypto">Crypto</span> vs <span class="bank" id="banks_word">Banks</span></h1>
+    <p class="subtitle" id="subtitle">Losses, transparency & real risk — what the headlines don't tell you</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th id="th_category">Category</th>
+          <th class="th-crypto">⬡ Crypto</th>
+          <th class="th-bank">🏦 <span id="th_bank">Banking System</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td id="r_losses">Total Losses 2025</td>
+          <td><span class="big big-orange">~$2.7B</span><span class="small" id="r_losses_c">hacks & exploits</span></td>
+          <td><span class="big big-red">~$20.7B</span><span class="small" id="r_losses_b">fraud & cybercrime (USA only)</span></td>
+        </tr>
+        <tr>
+          <td id="r_transp">Transparency</td>
+          <td><span class="badge badge-green" id="r_transp_c">Full — on blockchain</span><span class="small" id="r_transp_cs">Every transaction publicly verifiable</span></td>
+          <td><span class="badge badge-red" id="r_transp_b">Minimal</span><span class="small" id="r_transp_bs">Reports go to regulators only, not public</span></td>
+        </tr>
+        <tr>
+          <td id="r_recov">Fund Recovery</td>
+          <td><span class="badge badge-red" id="r_recov_c">Nearly impossible</span><span class="small" id="r_recov_cs">Irreversible transactions by design</span></td>
+          <td><span class="badge badge-blue" id="r_recov_b">Partial</span><span class="small" id="r_recov_bs">Deposit insurance up to legal limits</span></td>
+        </tr>
+        <tr>
+          <td id="r_media">Media Coverage</td>
+          <td><span class="badge badge-orange" id="r_media_c">Front page every time</span></td>
+          <td><span class="badge badge-gray" id="r_media_b">Rarely reported publicly</span></td>
+        </tr>
+        <tr>
+          <td id="r_attack">Primary Attack Vector</td>
+          <td id="r_attack_c">Smart contract exploits,<br>private key compromise,<br>social engineering</td>
+          <td id="r_attack_b">Social engineering,<br>Business Email Compromise (BEC),<br>investment scams</td>
+        </tr>
+        <tr>
+          <td id="r_real">Estimated Real Losses (incl. unreported)</td>
+          <td><span class="badge badge-orange">~$17B</span><span class="small" id="r_real_cs">Chainalysis 2026 report</span></td>
+          <td><span class="badge badge-red">$150–200B/yr</span><span class="small" id="r_real_bs">Only 5–10% of fraud is ever reported</span></td>
+        </tr>
+        <tr>
+          <td id="r_gov">Government Fraud (USA federal programs)</td>
+          <td><span class="badge badge-gray">N/A</span></td>
+          <td><span class="badge badge-red">$233–521B/yr</span><span class="small" id="r_gov_s">GAO official estimate (2024)</span></td>
+        </tr>
+        <tr>
+          <td id="r_big">Biggest Single Incident</td>
+          <td>Bybit hack<br><strong style="color:var(--crypto)">$1.4B</strong> — Feb 2025</td>
+          <td>SWIFT Bangladesh<br><strong style="color:var(--danger)">$81M</strong> — <em id="r_big_note">became public by accident</em></td>
+        </tr>
+        <tr>
+          <td id="r_who">Who Bears the Loss</td>
+          <td id="r_who_c">Individual user directly</td>
+          <td id="r_who_b">Spread via inflation, fees & bailouts</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="sources-strip">
+    SOURCES: FBI IC3 2025 · FTC Consumer Sentinel 2024 · Chainalysis 2026 Crypto Crime Report · U.S. GAO-24-105833 · Nasdaq Verafin 2026 · Vyntra 2026 · Experian Fraud Forecast 2026 · The Block / CoinDesk / TechCrunch
+  </div>
+
+  <div class="callout">
+    <div class="callout-label" id="callout_label">The inconvenient truth</div>
+    <div class="callout-number">7–8×</div>
+    <div class="callout-sub" id="callout_sub">The banking system loses <strong>7–8× more money</strong> than the entire crypto market — it just never makes the front page.</div>
+  </div>
+
+  <div class="forecast-section">
+    <div class="section-title">⚠ <span id="fc_title">2026 Forecast — It Will Get Worse</span></div>
+    <div class="forecast-grid">
+      <div class="forecast-card">
+        <div class="fc-top"><div class="fc-icon">🤖</div><div class="fc-title" id="fc1_t">AI-Powered Scams</div></div>
+        <div class="fc-text" id="fc1_x"><strong>AI-enabled fraud surged 1,210% in 2025.</strong> In 2026, AI writes phishing emails, clones voices in real time, and runs romance scams fully automatically — no human needed.</div>
+        <div class="fc-stat" id="fc1_s">Projected losses: $40B by 2027</div>
+      </div>
+      <div class="forecast-card">
+        <div class="fc-top"><div class="fc-icon">🎭</div><div class="fc-title" id="fc2_t">Deepfake Job Fraud</div></div>
+        <div class="fc-text" id="fc2_x">Fraudsters use <strong>deepfake video to pass job interviews</strong> at real companies, gaining access to internal systems. FBI confirmed North Korean operatives doing this at US firms.</div>
+        <div class="fc-stat" id="fc2_s">Gartner: 1 in 4 CVs fake by 2028</div>
+      </div>
+      <div class="forecast-card">
+        <div class="fc-top"><div class="fc-icon">💔</div><div class="fc-title" id="fc3_t">AI Romance Bots</div></div>
+        <div class="fc-text" id="fc3_x"><strong>Emotionally intelligent AI bots</strong> run romance scams at scale — one operator controls dozens of fake relationships simultaneously. Impersonation scams up 1,400% YoY.</div>
+        <div class="fc-stat" id="fc3_s">Romance scams: $672M in 2025</div>
+      </div>
+      <div class="forecast-card">
+        <div class="fc-top"><div class="fc-icon">🏦</div><div class="fc-title" id="fc4_t">Bank Fraud — No End in Sight</div></div>
+        <div class="fc-text" id="fc4_x">Nasdaq Verafin estimates global bank fraud at <strong>$579B in 2025</strong>. Vyntra reports $442B in scam losses worldwide. 60% of companies reported more fraud in 2025 vs 2024.</div>
+        <div class="fc-stat" id="fc4_s">Global bank fraud 2025: $442–579B</div>
+      </div>
+      <div class="forecast-card wide">
+        <div class="fc-top"><div class="fc-icon">📊</div><div class="fc-title" id="fc5_t">The Bottom Line for 2026</div></div>
+        <div class="fc-text" id="fc5_x">FBI: Americans lost <strong>$20.7B in 2025</strong> — up 26% in one year. AI fraud is a brand-new category already near $1B. The FBI expects <strong>AI-powered scams to grow faster than any other category in 2026.</strong> Real (unreported) losses likely exceed $200B in the USA alone.</div>
+        <div class="fc-stat" id="fc5_s">USA 2025: $20.7B official → ~$200B real</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note-card">
+      <div class="note-icon">🔍</div>
+      <div class="note-body">
+        <div class="note-title orange" id="n1_t">Why Crypto Looks Worse Than It Is</div>
+        <div class="note-text" id="n1_x">Blockchain is <strong>transparent by design</strong> — every hack is publicly visible and immediately traceable. Banks operate behind closed doors. When a crypto exchange loses $100M, it becomes global news within minutes. When a bank loses the same, it files a confidential report with the regulator and quietly writes it off as 'operational losses.'</div>
+      </div>
+    </div>
+    <div class="note-card">
+      <div class="note-icon">🤖</div>
+      <div class="note-body">
+        <div class="note-title blue" id="n2_t">The Real Weak Link: Humans, Not Code</div>
+        <div class="note-text" id="n2_x"><strong>On-chain protocol code is getting harder to exploit.</strong> The majority of 2025 losses came from Web2-style failures — stolen passwords, compromised employees, fake support agents. The same is true for banks. AI-powered impersonation scams grew <strong>1,400% year-over-year.</strong></div>
+      </div>
+    </div>
+    <div class="note-card">
+      <div class="note-icon">👴</div>
+      <div class="note-body">
+        <div class="note-title red" id="n3_t">Most Vulnerable: People Over 60</div>
+        <div class="note-text" id="n3_x">In 2025, <strong>Americans over 60 lost $7.7 billion</strong> — a 59% increase from 2024. Average loss per victim: <strong>$38,000</strong>. Mostly through bank wire transfers and investment scams, not crypto hacks.</div>
+      </div>
+    </div>
+    <div class="note-card">
+      <div class="note-icon">🏛️</div>
+      <div class="note-body">
+        <div class="note-title red" id="n4_t">The Hidden Iceberg: Government Programs</div>
+        <div class="note-text" id="n4_x">The U.S. GAO officially estimated that <strong>federal programs lose $233–521 billion annually to fraud.</strong> This money comes from taxpayers. It never appears in crypto vs. banks comparisons — but it should.</div>
+      </div>
+    </div>
+    <div class="note-card">
+      <div class="note-icon">⚖️</div>
+      <div class="note-body">
+        <div class="note-title green" id="n5_t">The Double Standard</div>
+        <div class="note-text" id="n5_x">Traditional finance criticism of crypto for being 'unsafe' relies on an unfair comparison. <strong>Crypto losses are visible because the ledger is public.</strong> Bank losses are hidden in balance sheets, absorbed by insurance, or distributed silently through inflation. The playing field is not level — and the numbers prove it.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const T = {
+en:{
+  report_label:"Financial Security Report · 2025–2026",
+  banks_word:"Banks",
+  subtitle:"Losses, transparency & real risk — what the headlines don't tell you",
+  th_category:"Category",th_bank:"Banking System",
+  r_losses:"Total Losses 2025",r_losses_c:"hacks & exploits",r_losses_b:"fraud & cybercrime (USA only)",
+  r_transp:"Transparency",r_transp_c:"Full — on blockchain",r_transp_cs:"Every transaction publicly verifiable",r_transp_b:"Minimal",r_transp_bs:"Reports go to regulators only, not public",
+  r_recov:"Fund Recovery",r_recov_c:"Nearly impossible",r_recov_cs:"Irreversible transactions by design",r_recov_b:"Partial",r_recov_bs:"Deposit insurance up to legal limits",
+  r_media:"Media Coverage",r_media_c:"Front page every time",r_media_b:"Rarely reported publicly",
+  r_attack:"Primary Attack Vector",r_attack_c:"Smart contract exploits,<br>private key compromise,<br>social engineering",r_attack_b:"Social engineering,<br>Business Email Compromise (BEC),<br>investment scams",
+  r_real:"Estimated Real Losses (incl. unreported)",r_real_cs:"Chainalysis 2026 report",r_real_bs:"Only 5–10% of fraud is ever reported",
+  r_gov:"Government Fraud (USA federal programs)",r_gov_s:"GAO official estimate (2024)",
+  r_big:"Biggest Single Incident",r_big_note:"became public by accident",
+  r_who:"Who Bears the Loss",r_who_c:"Individual user directly",r_who_b:"Spread via inflation, fees & bailouts",
+  callout_label:"The inconvenient truth",
+  callout_sub:"The banking system loses <strong>7–8× more money</strong> than the entire crypto market — it just never makes the front page.",
+  fc_title:"2026 Forecast — It Will Get Worse",
+  fc1_t:"AI-Powered Scams",fc1_x:"<strong>AI-enabled fraud surged 1,210% in 2025.</strong> In 2026, AI writes phishing emails, clones voices in real time, and runs romance scams fully automatically — no human needed.",fc1_s:"Projected losses: $40B by 2027",
+  fc2_t:"Deepfake Job Fraud",fc2_x:"Fraudsters use <strong>deepfake video to pass job interviews</strong> at real companies, gaining access to internal systems. FBI confirmed North Korean operatives doing this at US firms.",fc2_s:"Gartner: 1 in 4 CVs fake by 2028",
+  fc3_t:"AI Romance Bots",fc3_x:"<strong>Emotionally intelligent AI bots</strong> run romance scams at scale — one operator controls dozens of fake relationships simultaneously. Impersonation scams up 1,400% YoY.",fc3_s:"Romance scams: $672M in 2025",
+  fc4_t:"Bank Fraud — No End in Sight",fc4_x:"Nasdaq Verafin estimates global bank fraud at <strong>$579B in 2025</strong>. Vyntra reports $442B in scam losses worldwide. 60% of companies reported more fraud in 2025 vs 2024.",fc4_s:"Global bank fraud 2025: $442–579B",
+  fc5_t:"The Bottom Line for 2026",fc5_x:"FBI: Americans lost <strong>$20.7B in 2025</strong> — up 26% in one year. AI fraud is a brand-new category already near $1B. The FBI expects <strong>AI-powered scams to grow faster than any other category in 2026.</strong> Real (unreported) losses likely exceed $200B in the USA alone.",fc5_s:"USA 2025: $20.7B official → ~$200B real",
+  n1_t:"Why Crypto Looks Worse Than It Is",n1_x:"Blockchain is <strong>transparent by design</strong> — every hack is publicly visible and immediately traceable. Banks operate behind closed doors. When a crypto exchange loses $100M, it becomes global news within minutes. When a bank loses the same, it files a confidential report with the regulator and quietly writes it off as 'operational losses.'",
+  n2_t:"The Real Weak Link: Humans, Not Code",n2_x:"<strong>On-chain protocol code is getting harder to exploit.</strong> The majority of 2025 losses came from Web2-style failures — stolen passwords, compromised employees, fake support agents. The same is true for banks. AI-powered impersonation scams grew <strong>1,400% year-over-year.</strong>",
+  n3_t:"Most Vulnerable: People Over 60",n3_x:"In 2025, <strong>Americans over 60 lost $7.7 billion</strong> — a 59% increase from 2024. Average loss per victim: <strong>$38,000</strong>. Mostly through bank wire transfers and investment scams, not crypto hacks.",
+  n4_t:"The Hidden Iceberg: Government Programs",n4_x:"The U.S. GAO officially estimated that <strong>federal programs lose $233–521 billion annually to fraud.</strong> This money comes from taxpayers. It never appears in crypto vs. banks comparisons — but it should.",
+  n5_t:"The Double Standard",n5_x:"Traditional finance criticism of crypto for being 'unsafe' relies on an unfair comparison. <strong>Crypto losses are visible because the ledger is public.</strong> Bank losses are hidden in balance sheets, absorbed by insurance, or distributed silently through inflation. The playing field is not level — and the numbers prove it.",
+},
+ru:{
+  report_label:"Отчёт о финансовой безопасности · 2025–2026",
+  banks_word:"Банки",
+  subtitle:"Потери, прозрачность и реальный риск — то, о чём молчат заголовки",
+  th_category:"Категория",th_bank:"Банковская система",
+  r_losses:"Общие потери 2025",r_losses_c:"взломы и эксплойты",r_losses_b:"мошенничество и киберпреступность (только США)",
+  r_transp:"Прозрачность",r_transp_c:"Полная — блокчейн",r_transp_cs:"Каждая транзакция публично проверяема",r_transp_b:"Минимальная",r_transp_bs:"Отчёты только регулятору, не публике",
+  r_recov:"Возврат средств",r_recov_c:"Почти невозможен",r_recov_cs:"Транзакции необратимы по природе",r_recov_b:"Частичный",r_recov_bs:"Страхование вкладов в пределах лимитов",
+  r_media:"Освещение в СМИ",r_media_c:"Первые полосы каждый раз",r_media_b:"Крайне редко публично",
+  r_attack:"Основной вектор атак",r_attack_c:"Эксплойты смарт-контрактов,<br>кража приватных ключей,<br>социальная инженерия",r_attack_b:"Социальная инженерия,<br>компрометация корпоративной почты (BEC),<br>инвестиционные мошенничества",
+  r_real:"Реальные потери (включая незаявленные)",r_real_cs:"Отчёт Chainalysis 2026",r_real_bs:"Сообщается лишь о 5–10% случаев",
+  r_gov:"Мошенничество в госпрограммах (США)",r_gov_s:"Официальная оценка GAO (2024)",
+  r_big:"Крупнейший единичный инцидент",r_big_note:"стало известно случайно",
+  r_who:"Кто несёт убытки",r_who_c:"Непосредственно конечный пользователь",r_who_b:"Распределяется на всех через инфляцию, комиссии и bailouts",
+  callout_label:"Неудобная правда",
+  callout_sub:"Банковская система теряет <strong>в 7–8 раз больше</strong>, чем весь крипторынок — просто об этом не пишут на первых полосах.",
+  fc_title:"Прогноз 2026 — Будет хуже",
+  fc1_t:"ИИ-мошенничество",fc1_x:"<strong>ИИ-мошенничество выросло на 1 210% в 2025 году.</strong> В 2026 ИИ пишет фишинговые письма, клонирует голоса в реальном времени и ведёт романтические мошенничества полностью автоматически.",fc1_s:"Прогноз: $40 млрд к 2027 году",
+  fc2_t:"Дипфейки при трудоустройстве",fc2_x:"Мошенники используют <strong>дипфейк-видео для прохождения собеседований</strong> в реальных компаниях, получая доступ к внутренним системам. ФБР подтвердило северокорейских агентов в американских фирмах.",fc2_s:"Gartner: каждое 4-е резюме фейк к 2028",
+  fc3_t:"Романтические ИИ-боты",fc3_x:"<strong>Эмоционально умные боты</strong> ведут романтические мошенничества в масштабе — один оператор управляет десятками фейковых отношений одновременно. Скамы на имитацию выросли на 1 400%.",fc3_s:"Романтические мошенничества: $672 млн в 2025",
+  fc4_t:"Банковское мошенничество — без конца",fc4_x:"Nasdaq Verafin оценивает мировое банковское мошенничество в <strong>$579 млрд в 2025</strong>. Vyntra — $442 млрд убытков. 60% компаний сообщают о росте мошенничества.",fc4_s:"Мировые потери 2025: $442–579 млрд",
+  fc5_t:"Итог для 2026 года",fc5_x:"ФБР: американцы потеряли <strong>$20,7 млрд в 2025</strong> — рост 26% за год. ИИ-мошенничество — новая категория, уже близкая к $1 млрд. ФБР ожидает <strong>ускорения ИИ-скамов в 2026</strong>. Реальные потери только в США превышают $200 млрд.",fc5_s:"США 2025: $20,7 млрд официально → ~$200 млрд реально",
+  n1_t:"Почему крипта выглядит хуже, чем есть",n1_x:"Блокчейн <strong>прозрачен по природе</strong> — каждый взлом виден публично и отслеживается мгновенно. Банки работают за закрытыми дверями. Когда биржа теряет $100 млн — это мировые заголовки. Когда банк теряет столько же — это закрытый отчёт регулятору и тихое списание в «операционные потери».",
+  n2_t:"Главная слабость — люди, не код",n2_x:"<strong>Смарт-контракты становятся всё труднее взломать.</strong> Большинство потерь 2025 года — это Web2-уязвимости: украденные пароли, подкупленные сотрудники, фейковые службы поддержки. У банков — то же самое. ИИ-скамы на имитацию выросли на <strong>1 400% год к году.</strong>",
+  n3_t:"Самые уязвимые — люди старше 60",n3_x:"В 2025 году <strong>американцы старше 60 потеряли $7,7 млрд</strong> — рост 59% к 2024. Средняя потеря на жертву: <strong>$38 000</strong>. В основном через банковские переводы и инвестиционные мошенничества, не крипту.",
+  n4_t:"Скрытый айсберг — госпрограммы",n4_x:"GAO США официально оценивает, что <strong>государственные программы теряют $233–521 млрд ежегодно</strong> из-за мошенничества. Это деньги налогоплательщиков. В сравнение «крипта vs банки» это никогда не включают — а зря.",
+  n5_t:"Двойной стандарт",n5_x:"Традиционные финансисты критикуют крипту за «ненадёжность», опираясь на нечестное сравнение. <strong>Потери в крипте видны, потому что реестр публичен.</strong> Банковские убытки прячутся в балансах, покрываются страховкой или тихо перекладываются через инфляцию. Поле нивелировано не в пользу крипты — и цифры это доказывают.",
+},
+bg:{
+  report_label:"Доклад за финансова сигурност · 2025–2026",
+  banks_word:"Банки",
+  subtitle:"Загуби, прозрачност и реален риск — това, което заглавията не казват",
+  th_category:"Категория",th_bank:"Банкова система",
+  r_losses:"Общи загуби 2025",r_losses_c:"хакове и експлойти",r_losses_b:"измами и киберпрестъпления (само САЩ)",
+  r_transp:"Прозрачност",r_transp_c:"Пълна — блокчейн",r_transp_cs:"Всяка транзакция е публично проверима",r_transp_b:"Минимална",r_transp_bs:"Докладите са само за регулаторите, не за публиката",
+  r_recov:"Възстановяване на средства",r_recov_c:"Почти невъзможно",r_recov_cs:"Транзакциите са необратими по природа",r_recov_b:"Частично",r_recov_bs:"Депозитна застраховка до законови лимити",
+  r_media:"Медийно отразяване",r_media_c:"Първа страница всеки път",r_media_b:"Рядко се съобщава публично",
+  r_attack:"Основен вектор на атаки",r_attack_c:"Експлойти на смарт договори,<br>кражба на частни ключове,<br>социално инженерство",r_attack_b:"Социално инженерство,<br>компрометиране на бизнес поща (BEC),<br>инвестиционни измами",
+  r_real:"Реални загуби (вкл. незаявени)",r_real_cs:"Доклад Chainalysis 2026",r_real_bs:"Само 5–10% от измамите се докладват",
+  r_gov:"Измами в държавни програми (САЩ)",r_gov_s:"Официална оценка на GAO (2024)",
+  r_big:"Най-голям единичен инцидент",r_big_note:"стана известно случайно",
+  r_who:"Кой понася загубите",r_who_c:"Директно крайният потребител",r_who_b:"Разпределено чрез инфлация, такси и bailouts",
+  callout_label:"Неудобната истина",
+  callout_sub:"Банковата система губи <strong>7–8 пъти повече</strong> от целия крипто пазар — просто не попада на първите страници.",
+  fc_title:"Прогноза 2026 — Ще стане по-лошо",
+  fc1_t:"ИИ измами",fc1_x:"<strong>ИИ измамите нараснаха с 1 210% през 2025.</strong> През 2026 ИИ пише фишинг имейли, клонира гласове в реално време и провежда романтични измами напълно автоматично.",fc1_s:"Прогноза: $40 млрд до 2027 г.",
+  fc2_t:"Deepfake при наемане на работа",fc2_x:"Измамниците използват <strong>deepfake видео за преминаване на интервюта</strong> в реални компании. ФБР потвърди севернокорейски оперативи в американски фирми.",fc2_s:"Gartner: 1 от 4 автобиографии фалшиви до 2028",
+  fc3_t:"Романтични ИИ ботове",fc3_x:"<strong>Емоционално интелигентни ботове</strong> провеждат романтични измами в мащаб — един оператор управлява десетки фалшиви връзки едновременно. Измамите с имитация са нараснали с 1 400%.",fc3_s:"Романтични измами: $672 млн през 2025",
+  fc4_t:"Банкови измами — без край",fc4_x:"Nasdaq Verafin оценява световните банкови измами на <strong>$579 млрд през 2025</strong>. Vyntra съобщава за $442 млрд загуби. 60% от компаниите отчитат ръст на измамите.",fc4_s:"Световни загуби 2025: $442–579 млрд",
+  fc5_t:"Изводът за 2026 г.",fc5_x:"ФБР: американците са загубили <strong>$20,7 млрд през 2025</strong> — ръст 26% за година. ИИ измамите са нова категория, вече близо до $1 млрд. ФБР очаква <strong>ускоряване на ИИ измамите през 2026</strong>. Реалните загуби само в САЩ надхвърлят $200 млрд.",fc5_s:"САЩ 2025: $20,7 млрд официално → ~$200 млрд реално",
+  n1_t:"Защо крипто изглежда по-лошо, отколкото е",n1_x:"Блокчейнът е <strong>прозрачен по природа</strong> — всеки хак е публично видим и незабавно проследим. Банките работят зад затворени врати. Когато борса загуби $100 млн — световна новина. Когато банка загуби същото — поверителен доклад и тихо отписване.",
+  n2_t:"Слабото звено — хората, не кодът",n2_x:"<strong>Смарт договорите стават все по-трудни за хакване.</strong> По-голямата част от загубите за 2025 идват от Web2 уязвимости: откраднати пароли, компрометирани служители, фалшива поддръжка. При банките е същото. ИИ измамите с имитация нараснаха с <strong>1 400% на годишна база.</strong>",
+  n3_t:"Най-уязвими — хора над 60 години",n3_x:"През 2025 г. <strong>американците над 60 г. загубиха $7,7 млрд</strong> — ръст 59% спрямо 2024 г. Средна загуба на жертва: <strong>$38 000</strong>. Основно чрез банкови преводи и инвестиционни измами.",
+  n4_t:"Скритият айсберг — държавни програми",n4_x:"Американското GAO официално оценява, че <strong>федерални програми губят $233–521 млрд годишно</strong> от измами. Това са пари на данъкоплатците. Никога не се включва в сравнението — а трябва.",
+  n5_t:"Двойният стандарт",n5_x:"Критиката на традиционните финансисти към крипто за 'ненадеждност' се основава на нечестно сравнение. <strong>Загубите в крипто са видими, защото регистърът е публичен.</strong> Банковите загуби са скрити в балансите, покрити от застраховки или тихо прехвърлени чрез инфлация. Числата го доказват.",
+}
+};
+
+function setLang(lang){
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    if(b.textContent === lang.toUpperCase()) b.classList.add('active');
+  });
+  const d = T[lang];
+  Object.keys(d).forEach(k => {
+    const el = document.getElementById(k);
+    if(el) el.innerHTML = d[k];
+  });
+}
+// Скрипт все еще здесь для нормальных браузеров, но HTML уже заполнен
+</script>
+</body>
+</html>
